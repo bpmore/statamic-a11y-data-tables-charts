@@ -126,7 +126,10 @@ export function insertRow(table, r) {
         const below = slots[at]?.[c];
         const origin = above ? above.covered || above : null;
         if (origin && below && (below.covered || below).r === origin.r && (below.covered || below).c === origin.c) {
-            t.rows[origin.r].cells[origin.i].rowspan = (t.rows[origin.r].cells[origin.i].rowspan || 1) + 1;
+            if (c === origin.c) {
+                const cell = t.rows[origin.r].cells[origin.i];
+                cell.rowspan = (cell.rowspan || 1) + 1;
+            }
             continue;
         }
         // A colspan on the row above is not copied: the new row is plain.

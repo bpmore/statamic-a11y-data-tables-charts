@@ -67,6 +67,22 @@ test('deleteRow under a rowspan shortens the span', () => {
     assert.equal(out.rows.length, 2);
 });
 
+test('inserting through a cell spanning rows and columns only adds one row to its span', () => {
+    const table = t([
+        [{ value: 'Region', rowspan: 2, colspan: 2 }, plain('First')],
+        [plain('Second')],
+        [plain('North'), plain('South'), plain('Third')],
+    ]);
+
+    const taller = insertRow(table, 0);
+
+    assert.equal(taller.rows[0].cells[0].rowspan, 3);
+    assert.equal(layout(taller.rows).width, 3);
+    assert.equal(cellAt(taller, 2, 2).cell.value, 'Second');
+    assert.equal(cellAt(taller, 3, 0).cell.value, 'North');
+    assert.equal(cellAt(taller, 3, 2).cell.value, 'Third');
+});
+
 test('parseTsv reads tabs, newlines and quoted cells', () => {
     assert.deepEqual(parseTsv('a\tb\nc\td\n'), [['a', 'b'], ['c', 'd']]);
     assert.deepEqual(parseTsv('"x\ty"\tz'), [['x\ty', 'z']]);
